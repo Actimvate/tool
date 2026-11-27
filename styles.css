@@ -1277,6 +1277,7 @@ html.worry-people span[data-worry~="people"] {
 }
 
 .coin-drop {
+  --fall: calc(var(--r) * 100%);
   position: relative;
   height: 0;
   padding-top: calc(100% * var(--f) * var(--r));
@@ -1397,7 +1398,7 @@ html.js .hero-art:not(.is-inview) .path-card__slot::after {
 
   74% {
     opacity: 1;
-    transform: translate3d(0, calc(var(--r) * 100% + 8%), 0) rotateX(0deg);
+    transform: translate3d(0, calc(var(--fall) + 8%), 0) rotateX(0deg);
   }
 
   74.1%,
@@ -1438,7 +1439,7 @@ html.js .hero-art:not(.is-inview) .path-card__slot::after {
 
   59% {
     opacity: 1;
-    transform: translate3d(0, calc(var(--r) * 100% + 8%), 0) rotateX(0deg);
+    transform: translate3d(0, calc(var(--fall) + 8%), 0) rotateX(0deg);
   }
 
   59.1%,
@@ -1479,7 +1480,7 @@ html.js .hero-art:not(.is-inview) .path-card__slot::after {
 
   44% {
     opacity: 1;
-    transform: translate3d(0, calc(var(--r) * 100% + 8%), 0) rotateX(0deg);
+    transform: translate3d(0, calc(var(--fall) + 8%), 0) rotateX(0deg);
   }
 
   44.1%,
@@ -1520,7 +1521,7 @@ html.js .hero-art:not(.is-inview) .path-card__slot::after {
 
   29% {
     opacity: 1;
-    transform: translate3d(0, calc(var(--r) * 100% + 8%), 0) rotateX(0deg);
+    transform: translate3d(0, calc(var(--fall) + 8%), 0) rotateX(0deg);
   }
 
   29.1%,
@@ -1561,7 +1562,7 @@ html.js .hero-art:not(.is-inview) .path-card__slot::after {
 
   14% {
     opacity: 1;
-    transform: translate3d(0, calc(var(--r) * 100% + 8%), 0) rotateX(0deg);
+    transform: translate3d(0, calc(var(--fall) + 8%), 0) rotateX(0deg);
   }
 
   14.1%,
@@ -1648,13 +1649,27 @@ html.js .hero-art:not(.is-inview) .path-card__slot::after {
   }
 }
 
-/* Wide screens: the room starts level with the small line at the top of the
-   page ("If money has been heavy on your mind lately"), so the pile sits there
-   and each coin falls the whole way down into the box. */
+/* Wide screens: the pile of coins waits at the top of the column, level with
+   the small line "If money has been heavy on your mind lately". The box starts
+   level with the questions card and moves down with the page as you scroll,
+   until it reaches the bottom of the questions card. The coins fall the whole
+   way down behind the box, so they vanish into its slit wherever it is.
+   script.js measures the distance to the box (--fall) as the page scrolls. */
 @media (min-width: 980px) {
   .hero-art {
     --f: 0.19;
     --r: 6.4;
+  }
+
+  .coin-drop {
+    position: absolute;
+    grid-row: 1 / -1;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: auto;
+    padding-top: 0;
   }
 
   .hero-quiz::after {
@@ -1694,12 +1709,22 @@ html.js .hero-art:not(.is-inview) .path-card__slot::after {
     margin-top: 32px;
   }
 
-  /* the box column starts at the very top, level with the small line
-     "If money has been heavy on your mind lately", where the coins wait */
+  /* the box column runs from the top line down to the bottom of the
+     questions card. It shares the rows of the left column, so the box starts
+     level with the questions card, then stays in view as you scroll until it
+     reaches the bottom of that card. */
   .hero-art {
     grid-column: 2;
     grid-row: 1 / span 2;
+    align-self: stretch;
+    display: grid;
+    grid-template-rows: subgrid;
+  }
+
+  .hero-art .path-card {
+    grid-row: 2;
     align-self: start;
+    margin-top: 32px;
     position: sticky;
     top: 96px;
   }

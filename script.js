@@ -525,6 +525,33 @@ var INTENT = {
       /* without the observer (or without movement) the page shows the coins at once */
       art.classList.add("is-inview");
     }
+
+    /* On wide screens the box moves down with the page while the coins wait at
+       the top, so the distance a coin falls changes as you scroll. This keeps
+       that distance measured, so each coin reaches the slit just in time. */
+    var drop = art.querySelector(".coin-drop");
+    var box = art.querySelector(".path-card");
+    var wide = window.matchMedia ? window.matchMedia("(min-width: 980px)") : null;
+    var queued = false;
+    function measureFall() {
+      queued = false;
+      if (!drop || !box) return;
+      if (wide && wide.matches) {
+        var fall = box.getBoundingClientRect().top - drop.getBoundingClientRect().top;
+        drop.style.setProperty("--fall", Math.max(0, Math.round(fall)) + "px");
+      } else {
+        drop.style.removeProperty("--fall");
+      }
+    }
+    function queueFall() {
+      if (queued) return;
+      queued = true;
+      window.requestAnimationFrame(measureFall);
+    }
+    measureFall();
+    window.addEventListener("scroll", queueFall, { passive: true });
+    window.addEventListener("resize", queueFall);
+    window.addEventListener("load", queueFall);
   }
 
   /* ---------- 11. Year in the footer ---------- */
