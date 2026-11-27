@@ -1228,13 +1228,14 @@ html.worry-people span[data-worry~="people"] {
 }
 
 /* --- the naira note that drops into the box, like a note into a piggy bank --- */
-/* The note is a real 1000 naira note, as wide as the box (less 20 pixels on
-   each side). It stands upright, leans back a little in 3D, and goes straight
-   down into the slit on the top edge of the box. It moves in its own room just
-   above the box. The lower edge of that room is the top edge of the box, and
-   whatever passes that line is hidden, so the note seems to go in.
-   All sizes below are worked out from the width of the box: percentages in
-   padding and margin are always of the width, so --nh is the note's height. */
+/* The note is a real 500 naira note, standing upright (tall, not wide). It
+   leans back a little in 3D and goes slowly and straight down into the slit on
+   the top edge of the box. It moves in its own room just above the box. The
+   lower edge of that room is the top edge of the box, and whatever passes that
+   line is hidden, so the note seems to go in.
+   Sizes are worked out from the width of the box: percentages in padding and
+   margin are always of the width. The note image is twice as tall as it is
+   wide, so a note half as wide as the box is exactly as tall as the box is wide. */
 .hero-quiz {
   position: relative;
 }
@@ -1260,21 +1261,29 @@ html.worry-people span[data-worry~="people"] {
   pointer-events: none;
 }
 
+/* --f is how wide the note is, as a part of the box width */
 .hero-art {
+  --f: 0.38;
   position: relative;
   z-index: 1;
 }
 
-/* the room the note moves in. On phones and tablets it reaches up under the
-   questions card (by the grid gap plus a third of the note), and leaves a gap
-   a little taller than the note between the two cards. */
+@media (min-width: 640px) {
+  .hero-art {
+    --f: 0.26;
+  }
+}
+
+/* Phones and tablets: the note is --f of the box wide (38% on phones, 26% on
+   tablets) and twice that tall (--h). Its room reaches up under the questions
+   card and leaves a gap a little taller than the note between the two cards. */
 .note-drop {
-  --nh: calc((100% - 40px) / 1.933);
   --gap: clamp(32px, 6vw, 56px);
+  --h: calc(200% * var(--f));
   position: relative;
   height: 0;
-  margin: calc(-1 * var(--gap) - 0.35 * var(--nh)) -12px 0;
-  padding-top: calc(1.45 * var(--nh));
+  margin-top: calc(-1 * var(--gap) - 0.3 * var(--h));
+  padding-top: calc(1.4 * var(--h));
   overflow: hidden;
   pointer-events: none;
 }
@@ -1282,47 +1291,47 @@ html.worry-people span[data-worry~="people"] {
 /* the note stands on its lower edge, which lies on the slit when it goes in */
 .note {
   position: absolute;
-  left: 32px;
-  right: 32px;
+  left: calc(50% - 50% * var(--f));
+  right: calc(50% - 50% * var(--f));
   bottom: 0;
   transform-origin: 50% 100%;
-  transform: translate3d(0, -45%, 0) perspective(1100px) rotateX(12deg);
+  transform: translate3d(0, -40%, 0) perspective(1200px) rotateX(10deg);
   will-change: transform, opacity;
-  animation: note-in-narrow 5.6s cubic-bezier(0.45, 0.05, 0.3, 1) infinite both;
+  animation: note-in-narrow 8s cubic-bezier(0.45, 0.05, 0.3, 1) infinite both;
 }
 
 .note__img {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 812 / 420;
+  aspect-ratio: 430 / 860;
   border-radius: 6px;
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.6) inset,
-    0 18px 30px -18px rgba(42, 34, 52, 0.55),
+    0 22px 34px -20px rgba(42, 34, 52, 0.55),
     0 2px 6px rgba(42, 34, 52, 0.18);
 }
 
 /* the shadow the note throws on the top edge of the box; it grows as the note comes down */
 .note-shadow {
   position: absolute;
-  left: 40px;
-  right: 40px;
+  left: calc(50% - 46% * var(--f));
+  right: calc(50% - 46% * var(--f));
   bottom: -9px;
   height: 18px;
   border-radius: 50%;
   background: radial-gradient(50% 50% at 50% 50%, rgba(42, 34, 52, 0.55), rgba(42, 34, 52, 0) 72%);
   opacity: 0;
   will-change: transform, opacity;
-  animation: note-shadow-in 5.6s cubic-bezier(0.45, 0.05, 0.3, 1) infinite both;
+  animation: note-shadow-in 8s cubic-bezier(0.45, 0.05, 0.3, 1) infinite both;
 }
 
 /* the slit in the top edge of the box: a little wider than the note that goes in */
 .path-card__slot {
   position: absolute;
   top: -5px;
-  left: 14px;
-  right: 14px;
+  left: calc(50% - 50% * var(--f) - 12px);
+  right: calc(50% - 50% * var(--f) - 12px);
   height: 10px;
   border-radius: 999px;
   background: linear-gradient(180deg, #211a2c 0%, #5a4a7e 100%);
@@ -1342,7 +1351,7 @@ html.worry-people span[data-worry~="people"] {
   box-shadow: 0 0 0 2px rgba(226, 174, 69, 0.3), 0 0 16px 4px rgba(226, 174, 69, 0.5);
   opacity: 0;
   will-change: opacity;
-  animation: slot-glow 5.6s cubic-bezier(0.45, 0.05, 0.3, 1) infinite both;
+  animation: slot-glow 8s cubic-bezier(0.45, 0.05, 0.3, 1) infinite both;
 }
 
 /* with the script the drop begins when the box comes into view; without the
@@ -1353,86 +1362,81 @@ html.js .hero-art:not(.is-inview) .path-card__slot::after {
   animation-play-state: paused;
 }
 
-/* Phones and tablets: the note slides down from under the questions card,
-   rests for a moment in full view, then goes straight down into the box.
+/* Phones and tablets: the note slides out from under the questions card,
+   rests for a moment in full view, then sinks slowly into the box.
    Percentages are of the note's own height. */
 @keyframes note-in-narrow {
   0% {
     opacity: 1;
-    transform: translate3d(0, -45%, 0) perspective(1100px) rotateX(12deg);
+    transform: translate3d(0, -40%, 0) perspective(1200px) rotateX(10deg);
   }
 
-  22% {
-    transform: translate3d(0, -7%, 0) perspective(1100px) rotateX(14deg);
-  }
-
-  40% {
-    transform: translate3d(0, -5%, 0) perspective(1100px) rotateX(15deg);
-    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.4);
-  }
-
-  74% {
-    opacity: 1;
-    transform: translate3d(0, 102%, 0) perspective(1100px) rotateX(26deg);
-  }
-
-  75%,
-  100% {
-    opacity: 0;
-    transform: translate3d(0, 102%, 0) perspective(1100px) rotateX(26deg);
-  }
-}
-
-@keyframes note-in-wide {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, -30%, 0) perspective(1300px) rotateX(10deg);
-  }
-
-  12% {
-    opacity: 1;
+  16% {
+    transform: translate3d(0, -10%, 0) perspective(1200px) rotateX(12deg);
   }
 
   24% {
-    transform: translate3d(0, -8%, 0) perspective(1300px) rotateX(14deg);
+    transform: translate3d(0, -9%, 0) perspective(1200px) rotateX(12deg);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
   }
 
-  40% {
-    transform: translate3d(0, -5%, 0) perspective(1300px) rotateX(15deg);
-    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.4);
-  }
-
-  74% {
+  84% {
     opacity: 1;
-    transform: translate3d(0, 102%, 0) perspective(1300px) rotateX(26deg);
+    transform: translate3d(0, 102%, 0) perspective(1200px) rotateX(22deg);
   }
 
-  75%,
+  85%,
   100% {
     opacity: 0;
-    transform: translate3d(0, 102%, 0) perspective(1300px) rotateX(26deg);
+    transform: translate3d(0, 102%, 0) perspective(1200px) rotateX(22deg);
+  }
+}
+
+/* Wide screens: the note appears level with the small line at the top of the
+   page ("If money has been heavy on your mind lately") and sinks slowly, all
+   the way down, into the box. */
+@keyframes note-in-wide {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -27%, 0) perspective(1400px) rotateX(8deg);
+  }
+
+  8% {
+    opacity: 1;
+    transform: translate3d(0, -27%, 0) perspective(1400px) rotateX(8deg);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+
+  84% {
+    opacity: 1;
+    transform: translate3d(0, 102%, 0) perspective(1400px) rotateX(22deg);
+  }
+
+  85%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 102%, 0) perspective(1400px) rotateX(22deg);
   }
 }
 
 @keyframes note-shadow-in {
   0%,
-  12% {
+  10% {
     opacity: 0;
     transform: scale(0.8, 0.6);
   }
 
-  40% {
+  30% {
     opacity: 0.45;
     transform: scale(0.94, 0.85);
-    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.4);
   }
 
-  52% {
+  48% {
     opacity: 0.75;
     transform: scale(1, 1);
   }
 
-  74%,
+  84%,
   100% {
     opacity: 0;
     transform: scale(1.04, 1);
@@ -1441,33 +1445,40 @@ html.js .hero-art:not(.is-inview) .path-card__slot::after {
 
 @keyframes slot-glow {
   0%,
-  44% {
+  36% {
     opacity: 0;
   }
 
-  52% {
+  46% {
     opacity: 1;
   }
 
-  70% {
+  76% {
     opacity: 0.8;
   }
 
-  80%,
+  88%,
   100% {
     opacity: 0;
   }
 }
 
-/* Wide screens: nothing lies above the box, so the room sits on top of it and
-   the note fades in from above before it goes straight down. */
+/* Wide screens: the box column starts level with the small line at the top of
+   the page, so the top of the note's room is level with that line. The note
+   is half as wide as the box (as tall as the box is wide), and the room is a
+   little taller than the note so it has space to travel. */
 @media (min-width: 980px) {
+  .hero-art {
+    --f: 0.5;
+  }
+
   .note-drop {
     margin-top: 0;
-    padding-top: calc(1.34 * var(--nh));
+    padding-top: 122%;
   }
 
   .note {
+    transform: translate3d(0, -27%, 0) perspective(1400px) rotateX(8deg);
     animation-name: note-in-wide;
   }
 
@@ -1508,10 +1519,12 @@ html.js .hero-art:not(.is-inview) .path-card__slot::after {
     margin-top: 32px;
   }
 
+  /* the box column starts at the very top, level with the small line
+     "If money has been heavy on your mind lately", where the note appears */
   .hero-art {
     grid-column: 2;
     grid-row: 1 / span 2;
-    align-self: center;
+    align-self: start;
     position: sticky;
     top: 96px;
   }
@@ -2856,7 +2869,7 @@ html.js .faq-tools {
 
   .hero-art .note {
     opacity: 1;
-    transform: translate3d(0, -6%, 0) perspective(1100px) rotateX(14deg);
+    transform: translate3d(0, -9%, 0) perspective(1200px) rotateX(12deg);
   }
 }
 
