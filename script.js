@@ -12,8 +12,8 @@
      4. WhatsApp messages, ready to send.
      5. Videos: a picture first, the player only after a tap.
      6. Your logo and leader photos, if the files are added (see README.md).
-     7. A quiet fade-in for headings further down, the naira note that begins to
-        fall when its box comes into view, and the year in the footer.
+     7. A quiet fade-in for headings further down, the gold coins that begin to
+        drop when their box comes into view, and the year in the footer.
 
    The website works without this file too: every question, every page and
    every WhatsApp link is ordinary HTML on the page.
@@ -509,7 +509,7 @@ var INTENT = {
     });
   }
 
-  /* ---------- 10b. The naira note begins to fall when its box comes into view ---------- */
+  /* ---------- 10b. The gold coins begin to drop when their box comes into view ---------- */
   var art = doc.querySelector(".hero-art");
   if (art) {
     if (!calm && "IntersectionObserver" in window) {
@@ -522,7 +522,7 @@ var INTENT = {
       }, { threshold: 0.15 });
       artSeen.observe(art);
     } else {
-      /* without the observer (or without movement) the page shows the note at once */
+      /* without the observer (or without movement) the page shows the coins at once */
       art.classList.add("is-inview");
     }
   }

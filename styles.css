@@ -1227,21 +1227,22 @@ html.worry-people span[data-worry~="people"] {
   color: var(--muted);
 }
 
-/* --- the naira note that drops into the box, like a note into a piggy bank --- */
-/* The note is a real 500 naira note, standing upright (tall, not wide). It
-   leans back a little in 3D and goes slowly and straight down into the slit on
-   the top edge of the box. It moves in its own room just above the box. The
-   lower edge of that room is the top edge of the box, and whatever passes that
-   line is hidden, so the note seems to go in.
-   Sizes are worked out from the width of the box: percentages in padding and
-   margin are always of the width. The note image is twice as tall as it is
-   wide, so a note half as wide as the box is exactly as tall as the box is wide. */
+/* --- gold coins dropped one by one into the box, like coins into a piggy bank --- */
+/* A small pile of gold coins sits above the box. One at a time, the top coin
+   is picked up off the pile, held up for a moment, then dropped straight down
+   into the slit on the top edge of the box, until the pile is gone. Then the
+   pile fills up again.
+   The coins move in their own room above the box. The lower edge of that room
+   is the top edge of the box, and whatever passes that line is hidden, so the
+   coins seem to go in.
+   --f is the coin's width as a part of the box width, and --r is the height
+   of the room counted in coins. Percentages in padding are of the width, and
+   percentages in a transform are of the coin itself. */
 .hero-quiz {
   position: relative;
 }
 
-/* the questions card lies above the note, so on phones the note seems to come
-   out from under it. The shadow of that card stays behind the note. */
+/* the questions card lies above the coins on phones, with its shadow behind them */
 .hero-quiz .quiz {
   position: relative;
   z-index: 2;
@@ -1261,77 +1262,88 @@ html.worry-people span[data-worry~="people"] {
   pointer-events: none;
 }
 
-/* --f is how wide the note is, as a part of the box width */
 .hero-art {
-  --f: 0.38;
+  --f: 0.22;
+  --r: 3.1;
   position: relative;
   z-index: 1;
 }
 
 @media (min-width: 640px) {
   .hero-art {
-    --f: 0.26;
+    --f: 0.14;
+    --r: 3.3;
   }
 }
 
-/* Phones and tablets: the note is --f of the box wide (38% on phones, 26% on
-   tablets) and twice that tall (--h). Its room reaches up under the questions
-   card and leaves a gap a little taller than the note between the two cards. */
-.note-drop {
-  --gap: clamp(32px, 6vw, 56px);
-  --h: calc(200% * var(--f));
+.coin-drop {
   position: relative;
   height: 0;
-  margin-top: calc(-1 * var(--gap) - 0.3 * var(--h));
-  padding-top: calc(1.4 * var(--h));
+  padding-top: calc(100% * var(--f) * var(--r));
   overflow: hidden;
   pointer-events: none;
+  perspective: 900px;
+  perspective-origin: 50% 0;
 }
 
-/* the note stands on its lower edge, which lies on the slit when it goes in */
-.note {
+.coin {
   position: absolute;
+  top: 0;
   left: calc(50% - 50% * var(--f));
-  right: calc(50% - 50% * var(--f));
-  bottom: 0;
-  transform-origin: 50% 100%;
-  transform: translate3d(0, -40%, 0) perspective(1200px) rotateX(10deg);
+  width: calc(100% * var(--f));
+  aspect-ratio: 1;
+  transform-style: preserve-3d;
+  /* lying flat in the pile; --i counts up from the bottom coin */
+  transform: translate3d(0, calc((1.16 - 0.13 * var(--i)) * 100%), 0) rotateX(74deg);
   will-change: transform, opacity;
-  animation: note-in-narrow 8s cubic-bezier(0.45, 0.05, 0.3, 1) infinite both;
+  animation-duration: 10s;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+  animation-timing-function: linear;
 }
 
-.note__img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 430 / 860;
-  border-radius: 6px;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.6) inset,
-    0 22px 34px -20px rgba(42, 34, 52, 0.55),
-    0 2px 6px rgba(42, 34, 52, 0.18);
-}
-
-/* the shadow the note throws on the top edge of the box; it grows as the note comes down */
-.note-shadow {
+/* the face and the back of the coin; the back sits a little behind the face,
+   which gives the coin its thickness when it lies in the pile */
+.coin__face,
+.coin__back {
   position: absolute;
-  left: calc(50% - 46% * var(--f));
-  right: calc(50% - 46% * var(--f));
-  bottom: -9px;
-  height: 18px;
+  inset: 0;
   border-radius: 50%;
-  background: radial-gradient(50% 50% at 50% 50%, rgba(42, 34, 52, 0.55), rgba(42, 34, 52, 0) 72%);
-  opacity: 0;
-  will-change: transform, opacity;
-  animation: note-shadow-in 8s cubic-bezier(0.45, 0.05, 0.3, 1) infinite both;
 }
 
-/* the slit in the top edge of the box: a little wider than the note that goes in */
+.coin__back {
+  background: #A8741F;
+  transform: translateZ(-4px);
+  box-shadow: 0 0 0 1px #8A5E17;
+}
+
+.coin__face {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 246, 214, 0.95) 0 9%, rgba(255, 246, 214, 0) 34%),
+    radial-gradient(circle at 50% 50%, #F4CF70 0 52%, #E2AE45 70%, #C58E2E 100%);
+  box-shadow:
+    inset 0 0 0 2px #B98029,
+    inset 0 0 0 5px #F2CB6B,
+    inset 0 0 0 6px #C08A30,
+    0 1px 0 rgba(255, 236, 180, 0.6);
+}
+
+/* the naira sign stamped into the coin, drawn as a shape so every phone shows it */
+.coin__mark {
+  width: 58%;
+  height: 58%;
+  fill: #B47D24;
+  filter: drop-shadow(0 1px 0 rgba(255, 240, 196, 0.9)) drop-shadow(0 -1px 0 rgba(120, 80, 20, 0.3));
+}
+
+/* the slit in the top edge of the box: a little wider than a coin */
 .path-card__slot {
   position: absolute;
   top: -5px;
-  left: calc(50% - 50% * var(--f) - 12px);
-  right: calc(50% - 50% * var(--f) - 12px);
+  left: calc(50% - 50% * var(--f) - 10px);
+  right: calc(50% - 50% * var(--f) - 10px);
   height: 10px;
   border-radius: 999px;
   background: linear-gradient(180deg, #211a2c 0%, #5a4a7e 100%);
@@ -1339,7 +1351,7 @@ html.worry-people span[data-worry~="people"] {
   pointer-events: none;
 }
 
-/* a gold light around the slit while the note passes through it */
+/* a gold light around the slit each time a coin goes in */
 .path-card__slot::after {
   content: "";
   position: absolute;
@@ -1351,135 +1363,298 @@ html.worry-people span[data-worry~="people"] {
   box-shadow: 0 0 0 2px rgba(226, 174, 69, 0.3), 0 0 16px 4px rgba(226, 174, 69, 0.5);
   opacity: 0;
   will-change: opacity;
-  animation: slot-glow 8s cubic-bezier(0.45, 0.05, 0.3, 1) infinite both;
+  animation: slot-glow 10s linear infinite both;
 }
 
-/* with the script the drop begins when the box comes into view; without the
-   script it begins with the page */
-html.js .hero-art:not(.is-inview) .note,
-html.js .hero-art:not(.is-inview) .note-shadow,
+/* with the script the coins start when the box comes into view; without the
+   script they start with the page */
+html.js .hero-art:not(.is-inview) .coin,
 html.js .hero-art:not(.is-inview) .path-card__slot::after {
   animation-play-state: paused;
 }
 
-/* Phones and tablets: the note slides out from under the questions card,
-   rests for a moment in full view, then sinks slowly into the box.
-   Percentages are of the note's own height. */
-@keyframes note-in-narrow {
-  0% {
-    opacity: 1;
-    transform: translate3d(0, -40%, 0) perspective(1200px) rotateX(10deg);
-  }
-
-  16% {
-    transform: translate3d(0, -10%, 0) perspective(1200px) rotateX(12deg);
-  }
-
-  24% {
-    transform: translate3d(0, -9%, 0) perspective(1200px) rotateX(12deg);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
-  }
-
-  84% {
-    opacity: 1;
-    transform: translate3d(0, 102%, 0) perspective(1200px) rotateX(22deg);
-  }
-
-  85%,
-  100% {
-    opacity: 0;
-    transform: translate3d(0, 102%, 0) perspective(1200px) rotateX(22deg);
-  }
+.coin:nth-child(1) {
+  --i: 0;
+  animation-name: coin-1;
 }
 
-/* Wide screens: the note appears level with the small line at the top of the
-   page ("If money has been heavy on your mind lately") and sinks slowly, all
-   the way down, into the box. */
-@keyframes note-in-wide {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, -27%, 0) perspective(1400px) rotateX(8deg);
-  }
-
-  8% {
-    opacity: 1;
-    transform: translate3d(0, -27%, 0) perspective(1400px) rotateX(8deg);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
-  }
-
-  84% {
-    opacity: 1;
-    transform: translate3d(0, 102%, 0) perspective(1400px) rotateX(22deg);
-  }
-
-  85%,
-  100% {
-    opacity: 0;
-    transform: translate3d(0, 102%, 0) perspective(1400px) rotateX(22deg);
-  }
-}
-
-@keyframes note-shadow-in {
+@keyframes coin-1 {
   0%,
-  10% {
+  62% {
+    opacity: 1;
+    transform: translate3d(0, calc((1.16 - 0.13 * 0) * 100%), 0) rotateX(74deg);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+  }
+
+  65% {
+    transform: translate3d(0, 0%, 0) rotateX(0deg) rotateY(-18deg);
+  }
+
+  67% {
+    transform: translate3d(0, 0%, 0) rotateX(0deg) rotateY(0deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.45);
+  }
+
+  74% {
+    opacity: 1;
+    transform: translate3d(0, calc(var(--r) * 100% + 8%), 0) rotateX(0deg);
+  }
+
+  74.1%,
+  86% {
     opacity: 0;
-    transform: scale(0.8, 0.6);
+    transform: translate3d(0, calc((1.16 - 0.13 * 0) * 100% - 60%), 0) rotateX(74deg);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
   }
 
-  30% {
-    opacity: 0.45;
-    transform: scale(0.94, 0.85);
-  }
-
-  48% {
-    opacity: 0.75;
-    transform: scale(1, 1);
-  }
-
-  84%,
+  90%,
   100% {
+    opacity: 1;
+    transform: translate3d(0, calc((1.16 - 0.13 * 0) * 100%), 0) rotateX(74deg);
+  }
+}
+
+.coin:nth-child(2) {
+  --i: 1;
+  animation-name: coin-2;
+}
+
+@keyframes coin-2 {
+  0%,
+  47% {
+    opacity: 1;
+    transform: translate3d(0, calc((1.16 - 0.13 * 1) * 100%), 0) rotateX(74deg);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+  }
+
+  50% {
+    transform: translate3d(0, 0%, 0) rotateX(0deg) rotateY(-18deg);
+  }
+
+  52% {
+    transform: translate3d(0, 0%, 0) rotateX(0deg) rotateY(0deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.45);
+  }
+
+  59% {
+    opacity: 1;
+    transform: translate3d(0, calc(var(--r) * 100% + 8%), 0) rotateX(0deg);
+  }
+
+  59.1%,
+  88% {
     opacity: 0;
-    transform: scale(1.04, 1);
+    transform: translate3d(0, calc((1.16 - 0.13 * 1) * 100% - 60%), 0) rotateX(74deg);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+  }
+
+  92%,
+  100% {
+    opacity: 1;
+    transform: translate3d(0, calc((1.16 - 0.13 * 1) * 100%), 0) rotateX(74deg);
+  }
+}
+
+.coin:nth-child(3) {
+  --i: 2;
+  animation-name: coin-3;
+}
+
+@keyframes coin-3 {
+  0%,
+  32% {
+    opacity: 1;
+    transform: translate3d(0, calc((1.16 - 0.13 * 2) * 100%), 0) rotateX(74deg);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+  }
+
+  35% {
+    transform: translate3d(0, 0%, 0) rotateX(0deg) rotateY(-18deg);
+  }
+
+  37% {
+    transform: translate3d(0, 0%, 0) rotateX(0deg) rotateY(0deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.45);
+  }
+
+  44% {
+    opacity: 1;
+    transform: translate3d(0, calc(var(--r) * 100% + 8%), 0) rotateX(0deg);
+  }
+
+  44.1%,
+  90% {
+    opacity: 0;
+    transform: translate3d(0, calc((1.16 - 0.13 * 2) * 100% - 60%), 0) rotateX(74deg);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+  }
+
+  94%,
+  100% {
+    opacity: 1;
+    transform: translate3d(0, calc((1.16 - 0.13 * 2) * 100%), 0) rotateX(74deg);
+  }
+}
+
+.coin:nth-child(4) {
+  --i: 3;
+  animation-name: coin-4;
+}
+
+@keyframes coin-4 {
+  0%,
+  17% {
+    opacity: 1;
+    transform: translate3d(0, calc((1.16 - 0.13 * 3) * 100%), 0) rotateX(74deg);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+  }
+
+  20% {
+    transform: translate3d(0, 0%, 0) rotateX(0deg) rotateY(-18deg);
+  }
+
+  22% {
+    transform: translate3d(0, 0%, 0) rotateX(0deg) rotateY(0deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.45);
+  }
+
+  29% {
+    opacity: 1;
+    transform: translate3d(0, calc(var(--r) * 100% + 8%), 0) rotateX(0deg);
+  }
+
+  29.1%,
+  92% {
+    opacity: 0;
+    transform: translate3d(0, calc((1.16 - 0.13 * 3) * 100% - 60%), 0) rotateX(74deg);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+  }
+
+  96%,
+  100% {
+    opacity: 1;
+    transform: translate3d(0, calc((1.16 - 0.13 * 3) * 100%), 0) rotateX(74deg);
+  }
+}
+
+.coin:nth-child(5) {
+  --i: 4;
+  animation-name: coin-5;
+}
+
+@keyframes coin-5 {
+  0%,
+  2% {
+    opacity: 1;
+    transform: translate3d(0, calc((1.16 - 0.13 * 4) * 100%), 0) rotateX(74deg);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+  }
+
+  5% {
+    transform: translate3d(0, 0%, 0) rotateX(0deg) rotateY(-18deg);
+  }
+
+  7% {
+    transform: translate3d(0, 0%, 0) rotateX(0deg) rotateY(0deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.45);
+  }
+
+  14% {
+    opacity: 1;
+    transform: translate3d(0, calc(var(--r) * 100% + 8%), 0) rotateX(0deg);
+  }
+
+  14.1%,
+  94% {
+    opacity: 0;
+    transform: translate3d(0, calc((1.16 - 0.13 * 4) * 100% - 60%), 0) rotateX(74deg);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+  }
+
+  98%,
+  100% {
+    opacity: 1;
+    transform: translate3d(0, calc((1.16 - 0.13 * 4) * 100%), 0) rotateX(74deg);
   }
 }
 
 @keyframes slot-glow {
-  0%,
-  36% {
+  0% {
     opacity: 0;
   }
 
-  46% {
+  12% {
+    opacity: 0;
+  }
+
+  14% {
     opacity: 1;
   }
 
-  76% {
-    opacity: 0.8;
+  17% {
+    opacity: 0;
   }
 
-  88%,
+  27% {
+    opacity: 0;
+  }
+
+  29% {
+    opacity: 1;
+  }
+
+  32% {
+    opacity: 0;
+  }
+
+  42% {
+    opacity: 0;
+  }
+
+  44% {
+    opacity: 1;
+  }
+
+  47% {
+    opacity: 0;
+  }
+
+  57% {
+    opacity: 0;
+  }
+
+  59% {
+    opacity: 1;
+  }
+
+  62% {
+    opacity: 0;
+  }
+
+  72% {
+    opacity: 0;
+  }
+
+  74% {
+    opacity: 1;
+  }
+
+  77% {
+    opacity: 0;
+  }
+
   100% {
     opacity: 0;
   }
 }
 
-/* Wide screens: the box column starts level with the small line at the top of
-   the page, so the top of the note's room is level with that line. The note
-   is half as wide as the box (as tall as the box is wide), and the room is a
-   little taller than the note so it has space to travel. */
+/* Wide screens: the room starts level with the small line at the top of the
+   page ("If money has been heavy on your mind lately"), so the pile sits there
+   and each coin falls the whole way down into the box. */
 @media (min-width: 980px) {
   .hero-art {
-    --f: 0.5;
-  }
-
-  .note-drop {
-    margin-top: 0;
-    padding-top: 122%;
-  }
-
-  .note {
-    transform: translate3d(0, -27%, 0) perspective(1400px) rotateX(8deg);
-    animation-name: note-in-wide;
+    --f: 0.19;
+    --r: 6.4;
   }
 
   .hero-quiz::after {
@@ -1520,7 +1695,7 @@ html.js .hero-art:not(.is-inview) .path-card__slot::after {
   }
 
   /* the box column starts at the very top, level with the small line
-     "If money has been heavy on your mind lately", where the note appears */
+     "If money has been heavy on your mind lately", where the coins wait */
   .hero-art {
     grid-column: 2;
     grid-row: 1 / span 2;
@@ -2859,17 +3034,11 @@ html.js .faq-tools {
     transform: none;
   }
 
-  /* no moving note for people who ask for less movement: the note simply
-     stands above the slit, ready to go in */
-  .note,
-  .note-shadow,
+  /* no moving coins for people who ask for less movement: the pile simply
+     waits above the slit */
+  .coin,
   .path-card__slot::after {
     animation: none;
-  }
-
-  .hero-art .note {
-    opacity: 1;
-    transform: translate3d(0, -9%, 0) perspective(1200px) rotateX(12deg);
   }
 }
 
@@ -2880,7 +3049,7 @@ html.js .faq-tools {
   .toast,
   .quiz,
   .faq-tools,
-  .note-drop,
+  .coin-drop,
   .path-card__slot {
     display: none !important;
   }
